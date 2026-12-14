@@ -23,6 +23,7 @@
   button:focus-visible, header a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   main { max-width: 720px; margin: 0 auto; }
   main img { display: block; width: 100%; height: auto; }
+  .cover { display: block; width: min(80%, 420px); height: auto; margin: 0 auto; padding: 36px 0 28px; }
 </style>
 </head>
 <body>
@@ -37,6 +38,7 @@
     <button data-lang="kk">ҚАЗ</button>
   </div>
 </header>
+<img class="cover" src="logo.webp" alt="Место встречи" width="800" height="355">
 <main id="pages"></main>
 <script>
   // страницы = картинки menu/<язык>/<раздел>/NN.webp; при новом меню обновить картинки и числа
