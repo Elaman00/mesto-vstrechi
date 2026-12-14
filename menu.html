@@ -14,12 +14,13 @@
   }
   header a { color: #f1e4c4; text-decoration: none; font-size: 26px; padding: 0 8px; line-height: 1; }
   nav { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  nav button {
+  #langs { display: flex; gap: 4px; }
+  nav button, #langs button {
     padding: 12px 4px; border-radius: 10px; border: 1.5px solid #cf9a35; cursor: pointer;
     background: transparent; color: #f1e4c4; font: 600 16px/1 inherit; font-family: inherit;
   }
-  nav button[aria-pressed="true"] { background: #cf9a35; color: #0b0b0b; }
-  nav button:focus-visible, header a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  nav button[aria-pressed="true"], #langs button[aria-pressed="true"] { background: #cf9a35; color: #0b0b0b; }
+  button:focus-visible, header a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   main { max-width: 720px; margin: 0 auto; }
   main img { display: block; width: 100%; height: auto; }
 </style>
@@ -31,32 +32,49 @@
     <button data-part="kitchen">Кухня</button>
     <button data-part="bar">Бар</button>
   </nav>
+  <div id="langs" role="group" aria-label="Тіл · Язык">
+    <button data-lang="ru">РУС</button>
+    <button data-lang="kk">ҚАЗ</button>
+  </div>
 </header>
 <main id="pages"></main>
 <script>
-  // страницы = картинки menu/<раздел>/NN.webp; при новом меню обновить картинки и числа
-  const PARTS = { kitchen: { pages: 30, w: 1080, h: 1196, name: "Кухня" }, bar: { pages: 14, w: 1080, h: 1861, name: "Бар" } };
+  // страницы = картинки menu/<язык>/<раздел>/NN.webp; при новом меню обновить картинки и числа
+  const PARTS = { kitchen: { pages: 30, w: 1080, h: 1196 }, bar: { pages: 14, w: 1080, h: 1861 } };
+  const NAMES = { ru: { kitchen: "Кухня", bar: "Бар", page: "страница" }, kk: { kitchen: "Ас мәзірі", bar: "Бар", page: "бет" } };
   const main = document.getElementById("pages");
-  const buttons = document.querySelectorAll("nav button");
+  const partBtns = document.querySelectorAll("nav button"), langBtns = document.querySelectorAll("#langs button");
+  let lang = "ru", part = "kitchen";
 
-  function show(part) {
-    if (!PARTS[part]) part = "kitchen";
-    const p = PARTS[part];
+  function show() {
+    const p = PARTS[part], n = NAMES[lang];
     main.replaceChildren();
     for (let i = 1; i <= p.pages; i++) {
       const img = new Image(p.w, p.h);
-      img.src = `menu/${part}/${String(i).padStart(2, "0")}.webp`;
-      img.alt = `${p.name}, страница ${i}`;
+      img.src = `menu/${lang}/${part}/${String(i).padStart(2, "0")}.webp`;
+      img.alt = `${n[part]}, ${n.page} ${i}`;
       if (i > 2) img.loading = "lazy";
       main.append(img);
     }
-    buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.part === part));
-    history.replaceState(null, "", "#" + part);
+    partBtns.forEach(b => { b.textContent = n[b.dataset.part]; b.setAttribute("aria-pressed", b.dataset.part === part); });
+    langBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+    document.documentElement.lang = lang;
+    history.replaceState(null, "", `#${lang}-${part}`);
+    try { localStorage.setItem("lang", lang); } catch (e) {}
     window.scrollTo(0, 0);
   }
 
-  buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.part)));
-  show(location.hash.slice(1));
+  partBtns.forEach(b => b.addEventListener("click", () => { part = b.dataset.part; show(); }));
+  langBtns.forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; show(); }));
+  // ссылка вида #kk-bar; иначе сохранённый язык или язык телефона
+  const [h1, h2] = location.hash.slice(1).split("-");
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  const want = NAMES[h1] ? h1 : saved || (navigator.language || "").slice(0, 2);
+  if (NAMES[want]) lang = want;
+  const wantPart = PARTS[h2] ? h2 : PARTS[h1] ? h1 : null;
+  if (wantPart) part = wantPart;
+  show();
 </script>
 </body>
 </html>
