@@ -36,22 +36,10 @@
     background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
     transform: skewX(-20deg); animation: shine 2.6s ease-in-out infinite;
   }
-  .badge {
-    position: absolute; top: 8px; right: 8px; width: 52px; height: 52px;
-    display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 800;
-    background: #0b0b0b; color: #f4d58a; border: 2px dashed #f4d58a;
-    animation: wobble 2.6s ease-in-out infinite;
-  }
-  .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px;
-    border-radius: 99px; background: rgba(0, 0, 0, .75); color: #f1e4c4; font-size: 13px; font-weight: 600; }
-  .live i { width: 8px; height: 8px; border-radius: 50%; background: #5cff7a; animation: blink 1s infinite; }
-  .live.off i { background: #cf9a35; animation: none; }
   @keyframes flow { to { background-position: 300% 0; } }
   @keyframes pulse { 50% { transform: scale(1.035); box-shadow: 0 0 0 6px rgba(207, 154, 53, .25), 0 6px 22px rgba(207, 154, 53, .35); } }
   @keyframes shine { 60%, 100% { left: 130%; } }
-  @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg) scale(1.08); } }
-  @keyframes blink { 50% { opacity: .25; } }
-  @media (prefers-reduced-motion: reduce) { .promo, .promo::after, .badge, .live i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .promo, .promo::after { animation: none; } }
   .review { background: #151515; color: #f1e4c4; }
   .review small { color: #a8987a; }
   .stars { color: #cf9a35; letter-spacing: 3px; }
@@ -65,9 +53,7 @@
   <p class="addr" id="addr"></p>
   <nav>
     <a class="btn menu" href="menu.html">Меню<small>Мәзір · Кухня · Бар</small></a>
-    <a class="btn promo" href="akcii.html">Акции<small>Акциялар · Promotions</small>
-      <span class="live off" id="live"><i></i><span>Каждый день 11:00–18:00</span></span>
-      <span class="badge" aria-hidden="true">−20%</span></a>
+    <a class="btn promo" href="akcii.html">Акции<small>Акциялар · Promotions</small></a>
     <a class="btn review" id="review" href="#">
       <span class="stars" aria-hidden="true">★★★★★</span><br>Оставить отзыв<small>Пікір қалдыру · Leave a review · 2ГИС</small></a>
   </nav>
@@ -79,20 +65,6 @@
   document.getElementById("review").href = REVIEWS;
   document.getElementById("addr").textContent = ADDRESS;
 
-  // «Сейчас действует» в часы акции по времени Алматы (UTC+5), с любого телефона
-  function promoStatus(now) {
-    const m = ((now.getUTCHours() + 5) % 24) * 60 + now.getUTCMinutes();
-    if (m < 11 * 60 || m >= 18 * 60) return null;
-    const left = 18 * 60 - m;
-    return "Сейчас −20% · ещё " + (left >= 60 ? Math.floor(left / 60) + " ч " : "") + (left % 60) + " мин";
-  }
-  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 7, 30))) === "Сейчас −20% · ещё 5 ч 30 мин"); // 12:30 Алматы
-  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 13, 0))) === null); // 18:00 Алматы — уже нет
-  function tick() {
-    const text = promoStatus(new Date()), el = document.getElementById("live");
-    if (text) { el.classList.remove("off"); el.lastElementChild.textContent = text; }
-  }
-  tick(); setInterval(tick, 30000);
 </script>
 </body>
 </html>
