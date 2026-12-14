@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Место встречи — меню, акции, отзывы</title>
+<meta name="theme-color" content="#0b0b0b">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+    padding: 36px 20px 24px; text-align: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 14%, #2b2316 0, #0b0b0b 55%) #0b0b0b;
+    color: #f1e4c4;
+  }
+  img { width: min(78vw, 320px); height: auto; }
+  .addr { margin-top: 10px; color: #a8987a; font-size: 15px; }
+  nav { width: 100%; max-width: 380px; margin-top: 34px; display: grid; gap: 16px; }
+  a.btn {
+    display: block; padding: 20px 16px; border-radius: 16px; text-decoration: none;
+    font-size: 21px; font-weight: 700; border: 2px solid #cf9a35;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+  }
+  a.btn small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; }
+  .menu { background: #cf9a35; color: #0b0b0b; }
+  .menu small { color: #3a2c12; }
+  .promo {
+    position: relative; overflow: hidden; color: #0b0b0b; border-color: #f4d58a; font-size: 23px;
+    background: linear-gradient(120deg, #a8741f, #f4d58a, #cf9a35, #f4d58a, #a8741f) 0 0 / 300% 100%;
+    animation: flow 5s linear infinite, pulse 1.8s ease-in-out infinite;
+  }
+  .promo small { color: #2a1f0c; font-weight: 600; }
+  .promo::after { /* блик, пробегающий по кнопке */
+    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+    transform: skewX(-20deg); animation: shine 2.6s ease-in-out infinite;
+  }
+  .badge {
+    position: absolute; top: 8px; right: 8px; width: 52px; height: 52px;
+    display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 800;
+    background: #0b0b0b; color: #f4d58a; border: 2px dashed #f4d58a;
+    animation: wobble 2.6s ease-in-out infinite;
+  }
+  .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px;
+    border-radius: 99px; background: rgba(0, 0, 0, .75); color: #f1e4c4; font-size: 13px; font-weight: 600; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #5cff7a; animation: blink 1s infinite; }
+  .live.off i { background: #cf9a35; animation: none; }
+  @keyframes flow { to { background-position: 300% 0; } }
+  @keyframes pulse { 50% { transform: scale(1.035); box-shadow: 0 0 0 6px rgba(207, 154, 53, .25), 0 6px 22px rgba(207, 154, 53, .35); } }
+  @keyframes shine { 60%, 100% { left: 130%; } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg) scale(1.08); } }
+  @keyframes blink { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .promo, .promo::after, .badge, .live i { animation: none; } }
+  .review { background: #151515; color: #f1e4c4; }
+  .review small { color: #a8987a; }
+  .stars { color: #cf9a35; letter-spacing: 3px; }
+  a.btn:active { transform: translateY(1px); }
+  a.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  footer { margin-top: auto; padding-top: 28px; font-family: Georgia, serif; font-size: 15px; color: #a8987a; }
+</style>
+</head>
+<body>
+  <img src="logo.webp" alt="Место встречи" width="800" height="355">
+  <p class="addr" id="addr"></p>
+  <nav>
+    <a class="btn menu" href="menu.html">Меню<small>Кухня · Бар</small></a>
+    <a class="btn promo" href="akcii.html">Акции<small>Акциялар · Promotions</small>
+      <span class="live off" id="live"><i></i><span>Каждый день 11:00–18:00</span></span>
+      <span class="badge" aria-hidden="true">−20%</span></a>
+    <a class="btn review" id="review" href="#">
+      <span class="stars" aria-hidden="true">★★★★★</span><br>Оставить отзыв<small>Пікір қалдыру · Leave a review · 2ГИС</small></a>
+  </nav>
+  <footer>Спасибо, что помогаете нам стать лучше!</footer>
+<script>
+  // ссылка на отзывы в 2ГИС и адрес — менять только здесь
+  const REVIEWS = "https://2gis.kz/almaty/firm/9429940000915492/tab/reviews";
+  const ADDRESS = "ул. Ильяса Жансугурова, 271";
+  document.getElementById("review").href = REVIEWS;
+  document.getElementById("addr").textContent = ADDRESS;
+
+  // «Сейчас действует» в часы акции по времени Алматы (UTC+5), с любого телефона
+  function promoStatus(now) {
+    const m = ((now.getUTCHours() + 5) % 24) * 60 + now.getUTCMinutes();
+    if (m < 11 * 60 || m >= 18 * 60) return null;
+    const left = 18 * 60 - m;
+    return "Сейчас −20% · ещё " + (left >= 60 ? Math.floor(left / 60) + " ч " : "") + (left % 60) + " мин";
+  }
+  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 7, 30))) === "Сейчас −20% · ещё 5 ч 30 мин"); // 12:30 Алматы
+  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 13, 0))) === null); // 18:00 Алматы — уже нет
+  function tick() {
+    const text = promoStatus(new Date()), el = document.getElementById("live");
+    if (text) { el.classList.remove("off"); el.lastElementChild.textContent = text; }
+  }
+  tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>
